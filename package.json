@@ -1,0 +1,12 @@
+{
+  "name": "story-contract",
+  "version": "0.1.0",
+  "description": "Check required Storybook states and catch removed story links.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "story-contract": "./bin/story-contract.mjs" },
+  "files": ["bin", "examples"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" },
+  "keywords": ["storybook", "testing", "ci", "design-system"]
+}

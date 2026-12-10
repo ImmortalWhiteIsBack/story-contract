@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "required": [
+    { "id": "checkout--loading", "label": "Checkout / Loading" },
+    { "id": "checkout--payment-failed", "label": "Checkout / Payment failed" }
+  ]
+}

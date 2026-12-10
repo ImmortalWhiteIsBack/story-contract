@@ -1,0 +1,7 @@
+{
+  "v": 5,
+  "entries": {
+    "checkout--loading": { "type": "story", "id": "checkout--loading", "name": "Loading", "title": "Checkout", "importPath": "./Checkout.stories.js" },
+    "checkout--payment-failed": { "type": "story", "id": "checkout--payment-failed", "name": "Payment Failed", "title": "Checkout", "importPath": "./Checkout.stories.js" }
+  }
+}
