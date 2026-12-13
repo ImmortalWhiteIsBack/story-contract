@@ -102,6 +102,22 @@ test('missing file or missing check mode gets exit 2', t => {
   assert.equal(run(t, {}, ['--index','new.json']).status, 2);
 });
 
+test('an explicit empty input path cannot skip a check', async t => {
+  const files = { 'new.json': index([loading]), 'old.json': index([loading]),
+    'contract.json': contract([loading]) };
+  for (const [option, args] of [
+    ['baseline', [...check, '--baseline=']],
+    ['contract', [...diff, '--contract=']],
+    ['index', ['--index=', '--contract', 'contract.json']]
+  ]) {
+    await t.test(option, t => {
+      const result = run(t, files, args);
+      assert.equal(result.status, 2);
+      assert.match(result.stderr, new RegExp('--' + option + ' requires a non-empty path'));
+    });
+  }
+});
+
 test('UTF-8 BOM is accepted and control characters are escaped', t => {
   const candidate = '\uFEFF' + JSON.stringify(index([]));
   const result = run(t, { 'new.json': candidate, 'contract.json': {
