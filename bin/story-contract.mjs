@@ -76,6 +76,9 @@ async function main() {
     json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }
   }});
   if (values.help) { console.log(HELP); return 0; }
+  for (const option of ['index', 'contract', 'baseline']) {
+    if (values[option] === '') throw new Error('--' + option + ' requires a non-empty path');
+  }
   if (!values.index || (!values.contract && !values.baseline)) throw new Error('provide --index and at least one of --contract or --baseline; see --help');
 
   const current = await readIndex(values.index, 'Index');
