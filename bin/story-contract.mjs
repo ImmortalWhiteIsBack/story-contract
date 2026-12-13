@@ -12,12 +12,16 @@ const safe = (value) => JSON.stringify(String(value)).slice(1, -1)
   .replace(/[\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069]/gu,
     (character) => '\\u' + character.codePointAt(0).toString(16).padStart(4, '0'));
 const unexpected = (obj, allowed) => Object.keys(obj).find((key) => !allowed.includes(key));
+const utf8 = new TextDecoder('utf-8', { fatal: true });
 
 async function readJSON(path, label) {
-  let source;
-  try { source = await readFile(path, 'utf8'); }
+  let bytes;
+  try { bytes = await readFile(path); }
   catch (error) { throw new Error(label + ' ' + path + ': ' + (error.code ?? 'could not read file')); }
-  try { return JSON.parse(source.replace(/^\uFEFF/u, '')); }
+  let source;
+  try { source = utf8.decode(bytes); }
+  catch { throw new Error(label + ' ' + path + ': invalid UTF-8'); }
+  try { return JSON.parse(source); }
   catch { throw new Error(label + ' ' + path + ': invalid JSON'); }
 }
 
