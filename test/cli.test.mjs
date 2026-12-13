@@ -16,7 +16,8 @@ function run(t, files, args) {
   const dir = mkdtempSync(join(tmpdir(), 'story-contract-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   for (const [file, value] of Object.entries(files)) {
-    writeFileSync(join(dir, file), typeof value === 'string' ? value : JSON.stringify(value));
+    const content = typeof value === 'string' || Buffer.isBuffer(value) ? value : JSON.stringify(value);
+    writeFileSync(join(dir, file), content);
   }
   return spawnSync(process.execPath, [cli, ...args], { cwd: dir, encoding: 'utf8', timeout: 5000 });
 }
@@ -93,6 +94,24 @@ test('malformed, legacy, and mismatched indexes fail as input errors', async t =
       const result = run(t, { 'new.json': value, 'contract.json': contract([checkout]) }, check);
       assert.equal(result.status, 2);
       assert.match(result.stderr, pattern);
+    });
+  }
+});
+
+test('invalid UTF-8 is rejected in every input file', async t => {
+  const candidate = index([loading]);
+  candidate.entries[loading].name = 'Loading \uFFFD';
+  const rules = { version: 1, required: [{ id: loading, label: 'Loading \uFFFD' }] };
+  const files = { 'new.json': candidate, 'old.json': candidate, 'contract.json': rules };
+  const args = [...diff, '--contract', 'contract.json', '--json'];
+  assert.equal(run(t, files, args).status, 0);
+  for (const file of Object.keys(files)) {
+    await t.test(file, t => {
+      const damaged = Buffer.from(JSON.stringify(files[file]).replace('\uFFFD', '\u00FF'), 'latin1');
+      const result = run(t, { ...files, [file]: damaged }, args);
+      assert.equal(result.status, 2);
+      assert.match(result.stderr, /invalid UTF-8/);
+      assert.equal(result.stdout, '');
     });
   }
 });
